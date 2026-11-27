@@ -113,7 +113,7 @@ fun AppNav(vm: HealthViewModel, coachVm: CoachViewModel) {
             enterTransition = { fadeIn() }, exitTransition = { fadeOut() },
         ) {
             composable(Tab.TODAY.route) {
-                TodayScreen(ui, connected, sync, vm::syncNow, { nav.navigate("reports") }, { nav.navigate("settings") })
+                TodayScreen(ui, connected, sync, { vm.syncNow() }, { nav.navigate("reports") }, { nav.navigate("settings") })
             }
             composable(Tab.ACTIVITY.route) { ActivityScreen(ui) }
             composable(Tab.SLEEP.route) { SleepScreen(ui) }

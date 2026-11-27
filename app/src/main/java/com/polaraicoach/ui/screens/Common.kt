@@ -32,7 +32,7 @@ private val syncFmt = DateTimeFormatter.ofPattern("d MMM, HH:mm", PL)
 
 fun formatSync(i: Instant?): String = i?.atZone(ZoneId.systemDefault())?.format(syncFmt) ?: "nigdy"
 
-fun fmtInt(v: Number?): String? = v?.let { String.format(PL, "%,d", it.toLong()).replace(' ', ' ') }
+fun fmtInt(v: Number?): String? = v?.let { String.format(PL, "%,d", it.toLong()).replace('\u00A0', ' ').replace('\u202F', ' ') }
 
 @Composable
 fun ScreenList(
