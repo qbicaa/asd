@@ -12,7 +12,7 @@ raporty), a opcjonalny moduł AI odpowiada na pytania wyłącznie na podstawie T
 |---|---|
 | Moduł `:domain` (analityka, raporty, coach offline) | ✅ kompiluje się, **11/11 testów jednostkowych przechodzi** |
 | Backend proxy (`/backend`) | ✅ uruchomiony lokalnie, routing/autoryzacja sprawdzone (bez prawdziwych kluczy) |
-| Moduł `:app` (Android, UI, Room, OAuth, sync) | ⚠️ kod kompletny, **jeszcze nieskompilowany** – środowisko, w którym powstał, nie ma dostępu do Android SDK / Google Maven. Kompilację i APK wykonuje workflow GitHub Actions (`.github/workflows/android.yml`) |
+| Moduł `:app` (Android, UI, Room, OAuth, sync) | ✅ kompiluje się w GitHub Actions; testy jednostkowe (parsery AccessLink, mapowanie błędów HTTP), lint i APK debug/release przechodzą |
 | Synchronizacja z prawdziwym kontem Polar | ❌ **nieprzetestowana** – wymaga Twoich danych klienta AccessLink i konta Polar Flow |
 
 ## Funkcje
