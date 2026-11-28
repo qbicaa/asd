@@ -15,6 +15,8 @@ import com.polaraicoach.domain.analytics.ReportType
 import com.polaraicoach.domain.analytics.SeriesExtractor
 import com.polaraicoach.domain.analytics.SleepAnalysis
 import com.polaraicoach.domain.analytics.SleepAnalyzer
+import com.polaraicoach.domain.analytics.SleepWiseAnalysis
+import com.polaraicoach.domain.analytics.SleepWiseAnalyzer
 import com.polaraicoach.domain.analytics.TrendAnalyzer
 import com.polaraicoach.domain.analytics.TrendDirection
 import com.polaraicoach.domain.model.AvailabilityStatus
@@ -37,6 +39,7 @@ data class CoachAnalyses(
     val sleep: SleepAnalysis,
     val activity: ActivityAnalysis,
     val recovery: RecoveryAnalysis,
+    val sleepWise: SleepWiseAnalysis,
     val anomalies30: List<Anomaly>,
 ) {
     companion object {
@@ -45,6 +48,7 @@ data class CoachAnalyses(
             SleepAnalyzer.analyze(s, asOf),
             ActivityAnalyzer.analyze(s, asOf, stepGoal),
             RecoveryAnalyzer.analyze(s, asOf),
+            SleepWiseAnalyzer.analyze(s, asOf),
             AnomalyDetector.detect(s, asOf.minusDays(29), asOf),
         )
     }
@@ -79,6 +83,7 @@ object CoachContextBuilder {
         section("Aktywność", a.activity.insights)
         section("Sen", a.sleep.insights)
         section("Regeneracja", a.recovery.insights)
+        section("SleepWise (czujność i rytm dobowy, wyliczane przez Polar)", a.sleepWise.insights)
         appendLine("Poziom sygnałów obciążenia: ${a.recovery.loadLevel.labelPl}")
         appendLine()
         appendLine("Średnie okresowe (7 / 30 / 90 dni):")
@@ -139,7 +144,7 @@ object RuleBasedCoach {
 
         when (intent) {
             Intent.FATIGUE -> {
-                take(a.recovery.insights); take(a.sleep.insights.take(4))
+                take(a.recovery.insights); take(a.sleep.insights.take(4)); take(a.sleepWise.insights)
                 if (a.recovery.signals.isEmpty() && a.recovery.loadLevel != LoadLevel.UNKNOWN)
                     hyps += "Obiektywne wskaźniki (tętno nocne, HRV, sen) nie odbiegają od Twojej normy – zmęczenie może mieć przyczyny, których opaska nie mierzy (stres, nawodnienie, dieta, choroba)."
                 val ex = a.activity.week
@@ -147,6 +152,7 @@ object RuleBasedCoach {
             }
             Intent.SLEEP_TREND -> {
                 take(a.sleep.insights)
+                take(a.sleepWise.insights.filter { it.kind == InsightKind.FACT })
                 val t = a.sleep.trend30
                 facts += when (t.direction) {
                     TrendDirection.INSUFFICIENT -> "Za mało nocy (${t.n}) do oceny trendu 30-dniowego."

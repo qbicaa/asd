@@ -15,6 +15,8 @@ interface HealthDao {
     @Upsert suspend fun upsertHeartRate(items: List<HeartRateDayEntity>)
     @Upsert suspend fun upsertExercises(items: List<ExerciseEntity>)
     @Upsert suspend fun upsertCardioLoad(items: List<CardioLoadEntity>)
+    @Upsert suspend fun upsertAlertness(items: List<AlertnessEntity>)
+    @Upsert suspend fun upsertBedtimes(items: List<BedtimeEntity>)
     @Upsert suspend fun upsertAvailability(items: List<AvailabilityEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -38,6 +40,15 @@ interface HealthDao {
 
     @Query("SELECT * FROM cardio_load WHERE date >= :from ORDER BY date")
     fun cardioLoad(from: String): Flow<List<CardioLoadEntity>>
+
+    @Query("SELECT * FROM sleepwise_alertness WHERE date >= :from ORDER BY periodStart")
+    fun alertness(from: String): Flow<List<AlertnessEntity>>
+
+    @Query("SELECT * FROM sleepwise_bedtime WHERE date >= :from ORDER BY periodStart")
+    fun bedtimes(from: String): Flow<List<BedtimeEntity>>
+
+    @Query("SELECT date FROM heart_rate_day WHERE sourceId = :sourceId AND date >= :from")
+    suspend fun heartRateDates(sourceId: String, from: String): List<String>
 
     @Query("SELECT * FROM data_availability")
     fun availability(): Flow<List<AvailabilityEntity>>

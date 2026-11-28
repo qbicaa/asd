@@ -1,6 +1,10 @@
 package com.polaraicoach.data.local
 
+import com.polaraicoach.domain.analytics.SleepWiseAnalyzer
+import com.polaraicoach.domain.model.AlertnessHour
+import com.polaraicoach.domain.model.AlertnessPeriod
 import com.polaraicoach.domain.model.AvailabilityStatus
+import com.polaraicoach.domain.model.CircadianBedtime
 import com.polaraicoach.domain.model.CardioLoadDay
 import com.polaraicoach.domain.model.DailyActivity
 import com.polaraicoach.domain.model.DataAvailability
@@ -86,4 +90,31 @@ fun AvailabilityEntity.toDomain(): DataAvailability? {
     val t = runCatching { DataType.valueOf(type) }.getOrNull() ?: return null
     val s = runCatching { AvailabilityStatus.valueOf(status) }.getOrDefault(AvailabilityStatus.ERROR)
     return DataAvailability(t, s, recordCount, checkedAt?.let(Instant::ofEpochMilli), detail)
+}
+
+fun AlertnessPeriod.toEntity() = AlertnessEntity(
+    periodStart.toString(), sourceId, date.toString(), periodEnd?.toString(), sleepStart?.toString(), sleepEnd?.toString(),
+    grade, gradeClassification, sleepInertia, resultType,
+    hourly.joinToString(";") { "${it.start}|${it.rawLevel}" }, now(),
+)
+
+fun AlertnessEntity.toDomain(): AlertnessPeriod? {
+    val start = odt(periodStart) ?: return null
+    val hours = if (hourly.isBlank()) emptyList() else hourly.split(';').mapNotNull { e ->
+        val i = e.indexOf('|'); if (i <= 0) return@mapNotNull null
+        val t = odt(e.substring(0, i)) ?: return@mapNotNull null
+        val raw = e.substring(i + 1)
+        AlertnessHour(t, SleepWiseAnalyzer.alertnessLevel(raw), raw)
+    }
+    return AlertnessPeriod(start, odt(periodEnd), odt(sleepStart), odt(sleepEnd), grade, gradeClassification, sleepInertia, resultType, hours, sourceId)
+}
+
+fun CircadianBedtime.toEntity() = BedtimeEntity(
+    periodStart.toString(), sourceId, periodStart.toLocalDate().toString(), periodEnd?.toString(), preferredStart?.toString(),
+    preferredEnd?.toString(), gateStart?.toString(), gateEnd?.toString(), quality, resultType, now(),
+)
+
+fun BedtimeEntity.toDomain(): CircadianBedtime? {
+    val start = odt(periodStart) ?: return null
+    return CircadianBedtime(start, odt(periodEnd), odt(preferredStart), odt(preferredEnd), odt(gateStart), odt(gateEnd), quality, resultType, sourceId)
 }

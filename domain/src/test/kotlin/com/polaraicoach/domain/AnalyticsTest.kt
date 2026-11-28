@@ -125,3 +125,42 @@ class AnalyticsTest {
         assertTrue(ctx.contains("Kroki"))
     }
 }
+
+class SleepWiseTest {
+    private val t = Fixtures.today
+    private val off = java.time.ZoneOffset.ofHours(1)
+
+    private fun gate(d: java.time.LocalDate, h: Int, m: Int, prediction: Boolean = false): com.polaraicoach.domain.model.CircadianBedtime {
+        val gs = java.time.OffsetDateTime.of(d.minusDays(1), java.time.LocalTime.of(h, m), off)
+        return com.polaraicoach.domain.model.CircadianBedtime(
+            gs.minusHours(2), gs.plusHours(10), gs, gs.plusHours(8), gs, gs.plusHours(1),
+            "CIRCADIAN_BEDTIME_QUALITY_STRONG", if (prediction) "CIRCADIAN_BEDTIME_TYPE_PREDICTION" else "CIRCADIAN_BEDTIME_TYPE_HISTORY", "test",
+        )
+    }
+
+    @Test fun adherenceCountsEarlyInLate() {
+        val nights = listOf(
+            Fixtures.sleep(t, LocalTime.of(22, 30), 450),               // in gate 22:00-23:00
+            Fixtures.sleep(t.minusDays(1), LocalTime.of(23, 45), 420),  // late
+            Fixtures.sleep(t.minusDays(2), LocalTime.of(21, 0), 480),   // early
+        )
+        val gates = (0..2).map { gate(t.minusDays(it.toLong()), 22, 0) }
+        val a = com.polaraicoach.domain.analytics.SleepWiseAnalyzer.adherence(nights, gates, t, 14)
+        assertEquals(3, a.nightsChecked)
+        assertEquals(1, a.inGate); assertEquals(1, a.late); assertEquals(1, a.early)
+    }
+
+    @Test fun labelsAndLevels() {
+        val sw = com.polaraicoach.domain.analytics.SleepWiseAnalyzer
+        assertEquals("słaba", sw.classificationPl("GRADE_CLASSIFICATION_WEAK"))
+        assertEquals(2, sw.alertnessLevel("ALERTNESS_LEVEL_VERY_LOW"))
+        assertEquals(6, sw.alertnessLevel("ALERTNESS_LEVEL_VERY_HIGH"))
+        assertEquals(5, sw.alertnessLevel("ALERTNESS_LEVEL_HIGH"))
+        assertNull(sw.alertnessLevel("SOMETHING_NEW"))
+    }
+
+    @Test fun analysisWithoutDataIsGap() {
+        val a = com.polaraicoach.domain.analytics.SleepWiseAnalyzer.analyze(HealthSnapshot(), t)
+        assertTrue(a.insights.single().kind == com.polaraicoach.domain.analytics.InsightKind.DATA_GAP)
+    }
+}

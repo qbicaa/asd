@@ -27,7 +27,10 @@ class HealthRepository(private val dao: HealthDao, private val db: AppDatabase) 
         val b = combine(dao.heartRate(hrFrom), dao.exercises(from), dao.cardioLoad(from), dao.availability()) { hr, ex, cl, av ->
             listOf(hr.map { it.toDomain() }, ex.map { it.toDomain() }, cl.map { it.toDomain() }, av.mapNotNull { it.toDomain() })
         }
-        return combine(a, b) { (act, sl, rc), list ->
+        val sw = combine(dao.alertness(from), dao.bedtimes(from)) { al, bt ->
+            al.mapNotNull { it.toDomain() } to bt.mapNotNull { it.toDomain() }
+        }
+        return combine(a, b, sw) { (act, sl, rc), list, (al, bt) ->
             @Suppress("UNCHECKED_CAST")
             HealthSnapshot(
                 activities = act,
@@ -36,6 +39,8 @@ class HealthRepository(private val dao: HealthDao, private val db: AppDatabase) 
                 heartRate = list[0] as List<com.polaraicoach.domain.model.HeartRateDay>,
                 exercises = list[1] as List<com.polaraicoach.domain.model.Exercise>,
                 cardioLoad = list[2] as List<com.polaraicoach.domain.model.CardioLoadDay>,
+                alertness = al,
+                bedtimes = bt,
                 availability = completeAvailability(list[3] as List<DataAvailability>),
                 lastSync = lastSync(),
             )

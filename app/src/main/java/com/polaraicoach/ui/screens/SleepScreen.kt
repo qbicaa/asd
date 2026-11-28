@@ -18,6 +18,8 @@ import com.polaraicoach.domain.analytics.BaselineCalculator
 import com.polaraicoach.domain.analytics.Metric
 import com.polaraicoach.domain.analytics.SeriesExtractor
 import com.polaraicoach.domain.analytics.SleepPeriodStats
+import com.polaraicoach.domain.analytics.SleepWiseAnalyzer
+import com.polaraicoach.ui.components.AlertnessChart
 import com.polaraicoach.ui.components.ChartLegend
 import com.polaraicoach.ui.components.EmptyState
 import com.polaraicoach.ui.components.Gauge
@@ -75,6 +77,27 @@ fun SleepScreen(state: HealthUiState) {
                         Spacer(Modifier.height(6.dp))
                         Text("${n.start?.format(timeFmt) ?: ""} – ${n.end?.format(timeFmt) ?: ""}", color = Pc.Muted, style = MaterialTheme.typography.bodySmall)
                     }
+                }
+            }
+        }
+        state.analyses?.sleepWise?.let { sw ->
+            item {
+                SectionCard("SleepWise", "czujność i rytm dobowy wyliczane przez Polar") {
+                    val g = sw.nextGate
+                    KeyValueRow("Okno zaśnięcia (sleep gate)", if (g?.gateStart != null && g.gateEnd != null) "${g.gateStart!!.format(timeFmt)} – ${g.gateEnd!!.format(timeFmt)}" else null)
+                    KeyValueRow("Zalecany sen", if (g?.preferredStart != null && g.preferredEnd != null) "${g.preferredStart!!.format(timeFmt)} – ${g.preferredEnd!!.format(timeFmt)}" else null)
+                    KeyValueRow("Rytm dobowy", SleepWiseAnalyzer.qualityPl(g?.quality))
+                    val al = sw.latestAlertness
+                    KeyValueRow("Ocena czujności", al?.grade?.let { "%.1f".format(it) + (SleepWiseAnalyzer.classificationPl(al.gradeClassification)?.let { c -> " ($c)" } ?: "") })
+                    KeyValueRow("Inercja senna", SleepWiseAnalyzer.inertiaPl(al?.sleepInertia))
+                    KeyValueRow("Zaśnięcie w oknie (14 dni)", if (sw.adherence14.nightsChecked > 0) "${sw.adherence14.inGate}/${sw.adherence14.nightsChecked}" else null)
+                    if (al != null && al.hourly.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("Prognoza czujności (godzinowo)", color = Pc.Muted, style = MaterialTheme.typography.labelSmall)
+                        AlertnessChart(al.hourly)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    InsightList(sw.insights)
                 }
             }
         }

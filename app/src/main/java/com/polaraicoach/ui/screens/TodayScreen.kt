@@ -99,6 +99,17 @@ fun TodayScreen(
             )
         }
 
+        val sw = a.sleepWise
+        if (sw.nextGate != null || sw.latestAlertness != null) {
+            item {
+                val g = sw.nextGate
+                TwoTiles(
+                    { m -> StatTile("Okno snu", if (g?.gateStart != null && g.gateEnd != null) "${g.gateStart!!.format(timeFmt)}–${g.gateEnd!!.format(timeFmt)}" else null, m, sub = "SleepWise", accent = Pc.Blue) },
+                    { m -> StatTile("Czujność", sw.latestAlertness?.grade?.let { "%.1f".format(it) }, m, sub = com.polaraicoach.domain.analytics.SleepWiseAnalyzer.classificationPl(sw.latestAlertness?.gradeClassification), accent = Pc.Teal) },
+                )
+            }
+        }
+
         val r = a.recovery
         item { SectionHeader("Tętno i regeneracja", r.lastRecharge?.let { "Nightly Recharge ${it.date.format(dateShort)}" } ?: "brak danych") }
         item {

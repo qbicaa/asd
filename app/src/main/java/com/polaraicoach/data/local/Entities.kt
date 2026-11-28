@@ -116,3 +116,35 @@ data class SyncLogEntity(
     val success: Boolean,
     val summary: String,
 )
+
+@Entity(tableName = "sleepwise_alertness", primaryKeys = ["periodStart", "sourceId"])
+data class AlertnessEntity(
+    val periodStart: String,
+    val sourceId: String,
+    val date: String,
+    val periodEnd: String?,
+    val sleepStart: String?,
+    val sleepEnd: String?,
+    val grade: Double?,
+    val gradeClassification: String?,
+    val sleepInertia: String?,
+    val resultType: String?,
+    /** "isoStart|RAW_LEVEL;..." */
+    val hourly: String,
+    val updatedAt: Long,
+)
+
+@Entity(tableName = "sleepwise_bedtime", primaryKeys = ["periodStart", "sourceId"])
+data class BedtimeEntity(
+    val periodStart: String,
+    val sourceId: String,
+    val date: String,
+    val periodEnd: String?,
+    val preferredStart: String?,
+    val preferredEnd: String?,
+    val gateStart: String?,
+    val gateEnd: String?,
+    val quality: String?,
+    val resultType: String?,
+    val updatedAt: Long,
+)

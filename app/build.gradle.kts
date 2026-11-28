@@ -24,8 +24,8 @@ android {
         applicationId = "com.polaraicoach"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Custom-scheme OAuth redirect. Must be registered 1:1 in admin.polaraccesslink.com.
         manifestPlaceholders["oauthScheme"] = "polaraicoach"

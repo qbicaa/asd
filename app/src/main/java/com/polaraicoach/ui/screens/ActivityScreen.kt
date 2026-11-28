@@ -107,7 +107,11 @@ fun ActivityScreen(state: HealthUiState) {
         }
         item {
             SectionCard("Treningi (30 dni)") {
-                if (a.recentExercises.isEmpty()) Text("Brak treningów w danych z AccessLink.", color = Pc.Muted, style = MaterialTheme.typography.bodyMedium)
+                if (a.recentExercises.isEmpty()) Text(
+                    "Brak treningów w danych z AccessLink. API udostępnia treningi z ostatnich 30 dni – możliwe, że tylko te przesłane do Polar Flow " +
+                        "po połączeniu z tą aplikacją. Trening rozpoczęty w Polar Flow lub wykryty automatycznie przez Loop pojawi się po kolejnej synchronizacji.",
+                    color = Pc.Muted, style = MaterialTheme.typography.bodyMedium,
+                )
                 a.recentExercises.forEachIndexed { i, e ->
                     if (i > 0) HorizontalDivider(color = Pc.Outline, modifier = Modifier.padding(vertical = 6.dp))
                     Text("${e.detailedSport ?: e.sport ?: "Trening"} · ${e.start?.format(dateShort) ?: ""} ${e.start?.format(timeFmt) ?: ""}", color = Pc.Text, style = MaterialTheme.typography.bodyMedium)

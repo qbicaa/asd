@@ -1,6 +1,9 @@
 package com.polaraicoach.data.remote.polar
 
+import com.polaraicoach.domain.model.AlertnessHour
+import com.polaraicoach.domain.model.AlertnessPeriod
 import com.polaraicoach.domain.model.CardioLoadDay
+import com.polaraicoach.domain.model.CircadianBedtime
 import com.polaraicoach.domain.model.DailyActivity
 import com.polaraicoach.domain.model.Exercise
 import com.polaraicoach.domain.model.HeartRateDay
@@ -189,6 +192,45 @@ object PolarParsers {
             tolerance = o.dbl("tolerance"),
             ratio = o.dbl("cardio_load_ratio"),
             status = o.str("cardio_load_status"),
+            sourceId = SOURCE,
+        )
+    }
+
+    // ---------- SleepWise ----------
+    fun alertness(o: JsonObject): AlertnessPeriod? {
+        val off = o.int("sleep_timezone_offset_minutes")
+        val start = dateTime(o.str("period_start_time"), off) ?: return null
+        val hourly = (o.f("hourly_data") as? JsonArray).orEmpty().filterIsInstance<JsonObject>().mapNotNull { h ->
+            val t = dateTime(h.str("start_time"), off) ?: return@mapNotNull null
+            val raw = h.str("alertness_level") ?: return@mapNotNull null
+            AlertnessHour(t, com.polaraicoach.domain.analytics.SleepWiseAnalyzer.alertnessLevel(raw), raw)
+        }.sortedBy { it.start }
+        return AlertnessPeriod(
+            periodStart = start,
+            periodEnd = dateTime(o.str("period_end_time"), off),
+            sleepStart = dateTime(o.str("sleep_period_start_time"), off),
+            sleepEnd = dateTime(o.str("sleep_period_end_time"), off),
+            grade = o.dbl("grade"),
+            gradeClassification = o.str("grade_classification"),
+            sleepInertia = o.str("sleep_inertia"),
+            resultType = o.str("result_type"),
+            hourly = hourly,
+            sourceId = SOURCE,
+        )
+    }
+
+    fun bedtime(o: JsonObject): CircadianBedtime? {
+        val off = o.int("sleep_timezone_offset_minutes")
+        val start = dateTime(o.str("period_start_time"), off) ?: return null
+        return CircadianBedtime(
+            periodStart = start,
+            periodEnd = dateTime(o.str("period_end_time"), off),
+            preferredStart = dateTime(o.str("preferred_sleep_period_start_time"), off),
+            preferredEnd = dateTime(o.str("preferred_sleep_period_end_time"), off),
+            gateStart = dateTime(o.str("sleep_gate_start_time"), off),
+            gateEnd = dateTime(o.str("sleep_gate_end_time"), off),
+            quality = o.str("quality"),
+            resultType = o.str("result_type"),
             sourceId = SOURCE,
         )
     }

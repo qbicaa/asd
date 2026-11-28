@@ -106,4 +106,33 @@ class PolarParsersTest {
         assertEquals("Fakty: ...", t)
         assertNotNull(t)
     }
+    @Test fun sleepWiseAlertness() {
+        val json = """[{"grade":7.2,"grade_validity_seconds":57600,"grade_type":"GRADE_TYPE_PRIMARY",
+            "grade_classification":"GRADE_CLASSIFICATION_GOOD","validity":"VALIDITY_ESTIMATE","sleep_inertia":"SLEEP_INERTIA_MILD",
+            "sleep_type":"SLEEP_TYPE_PRIMARY","result_type":"ALERTNESS_TYPE_HISTORY",
+            "period_start_time":"2026-11-27T07:10:00","period_end_time":"2026-11-27T23:00:00",
+            "sleep_period_start_time":"2026-11-26T23:20:00","sleep_period_end_time":"2026-11-27T07:10:00",
+            "sleep_timezone_offset_minutes":60,
+            "hourly_data":[{"validity":"VALIDITY_ESTIMATE","alertness_level":"ALERTNESS_LEVEL_LOW","start_time":"2026-11-27T08:00:00","end_time":"2026-11-27T09:00:00"},
+                           {"validity":"VALIDITY_ESTIMATE","alertness_level":"ALERTNESS_LEVEL_HIGH","start_time":"2026-11-27T07:00:00","end_time":"2026-11-27T08:00:00"}]}]"""
+        val a = PolarParsers.list(parse(json), "alertness").mapNotNull(PolarParsers::alertness).single()
+        assertEquals(7.2, a.grade!!, 1e-9)
+        assertEquals(60 * 60, a.periodStart.offset.totalSeconds)
+        assertEquals(LocalDate.of(2026, 11, 27), a.date)
+        assertEquals(2, a.hourly.size)
+        assertEquals(7, a.hourly.first().start.hour) // sorted
+        assertEquals(5, a.hourly.first().level)
+    }
+
+    @Test fun sleepWiseBedtime() {
+        val json = """[{"validity":"VALIDITY_ESTIMATE","quality":"CIRCADIAN_BEDTIME_QUALITY_COMPROMISED",
+            "result_type":"CIRCADIAN_BEDTIME_TYPE_PREDICTION","period_start_time":"2026-11-28T20:00:00+01:00",
+            "period_end_time":"2026-11-29T10:00:00+01:00","preferred_sleep_period_start_time":"2026-11-28T23:00:00+01:00",
+            "preferred_sleep_period_end_time":"2026-11-29T07:00:00+01:00","sleep_gate_start_time":"2026-11-28T22:40:00+01:00",
+            "sleep_gate_end_time":"2026-11-28T23:40:00+01:00","sleep_timezone_offset_minutes":60}]"""
+        val b = PolarParsers.list(parse(json)).mapNotNull(PolarParsers::bedtime).single()
+        assertTrue(b.isPrediction)
+        assertEquals(22, b.gateStart!!.hour); assertEquals(40, b.gateStart!!.minute)
+    }
 }
+

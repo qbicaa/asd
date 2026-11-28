@@ -280,3 +280,26 @@ private fun DrawScope.drawGauge(value: Double?, min: Double, max: Double, progre
         drawArc(Brush.sweepGradient(listOf(Pc.Blue, color, Pc.Blue)), 135f, 270f * frac * progress, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
     }
 }
+
+/** Hourly SleepWise alertness levels (1 = minimal … 6 = very high). Unknown levels are drawn as empty slots. */
+@Composable
+fun AlertnessChart(hours: List<com.polaraicoach.domain.model.AlertnessHour>, modifier: Modifier = Modifier) {
+    val progress = rememberProgress(hours.hashCode())
+    val measurer = rememberTextMeasurer()
+    val labelStyle = TextStyle(color = Pc.Muted, fontSize = 10.sp)
+    if (hours.isEmpty()) {
+        Text("Brak godzinowej prognozy czujności", color = Pc.Muted, style = MaterialTheme.typography.bodySmall); return
+    }
+    Canvas(modifier.fillMaxWidth().height(110.dp)) {
+        val bottom = size.height - 16.dp.toPx()
+        val slot = size.width / hours.size
+        hours.forEachIndexed { i, h ->
+            val lvl = h.level ?: return@forEachIndexed
+            val frac = lvl / 6f * progress
+            val top = bottom - bottom * frac
+            val c = when { lvl <= 2 -> Pc.Attention; lvl <= 3 -> Pc.Blue; else -> Pc.Cyan }
+            drawRoundRect(c, Offset(i * slot + slot * 0.15f, top), Size(slot * 0.7f, bottom - top), CornerRadius(4f, 4f))
+            if (i % 3 == 0) drawText(measurer, "%02d".format(h.start.hour), Offset(i * slot, bottom + 2.dp.toPx()), labelStyle)
+        }
+    }
+}

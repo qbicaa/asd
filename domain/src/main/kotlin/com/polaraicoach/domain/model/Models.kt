@@ -124,6 +124,8 @@ data class HealthSnapshot(
     val heartRate: List<HeartRateDay> = emptyList(),
     val exercises: List<Exercise> = emptyList(),
     val cardioLoad: List<CardioLoadDay> = emptyList(),
+    val alertness: List<AlertnessPeriod> = emptyList(),
+    val bedtimes: List<CircadianBedtime> = emptyList(),
     val availability: List<DataAvailability> = emptyList(),
     val lastSync: Instant? = null,
 )
@@ -158,3 +160,41 @@ data class DataAvailability(
     val checkedAt: Instant?,
     val detail: String?,
 )
+
+/** Polar SleepWise alertness prediction for one wake period (after one sleep). */
+data class AlertnessPeriod(
+    val periodStart: OffsetDateTime,
+    val periodEnd: OffsetDateTime?,
+    val sleepStart: OffsetDateTime?,
+    val sleepEnd: OffsetDateTime?,
+    val grade: Double?,
+    /** Raw Polar enum, e.g. GRADE_CLASSIFICATION_WEAK. */
+    val gradeClassification: String?,
+    /** Raw Polar enum, e.g. SLEEP_INERTIA_MODERATE. */
+    val sleepInertia: String?,
+    /** ALERTNESS_TYPE_HISTORY or ..._PREDICTION */
+    val resultType: String?,
+    val hourly: List<AlertnessHour>,
+    val sourceId: String,
+) {
+    val date: LocalDate get() = periodStart.toLocalDate()
+}
+
+data class AlertnessHour(val start: OffsetDateTime, val level: Int?, val rawLevel: String)
+
+/** Polar SleepWise circadian bedtime: the recommended sleep window ("sleep gate"). */
+data class CircadianBedtime(
+    val periodStart: OffsetDateTime,
+    val periodEnd: OffsetDateTime?,
+    val preferredStart: OffsetDateTime?,
+    val preferredEnd: OffsetDateTime?,
+    val gateStart: OffsetDateTime?,
+    val gateEnd: OffsetDateTime?,
+    /** Raw enum, e.g. CIRCADIAN_BEDTIME_QUALITY_COMPROMISED */
+    val quality: String?,
+    /** CIRCADIAN_BEDTIME_TYPE_HISTORY or CIRCADIAN_BEDTIME_TYPE_PREDICTION */
+    val resultType: String?,
+    val sourceId: String,
+) {
+    val isPrediction: Boolean get() = resultType?.contains("PREDICTION") == true
+}

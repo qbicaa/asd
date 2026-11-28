@@ -21,10 +21,10 @@ Pierwsza synchronizacja z rzeczywistym kontem Polar Flow i opaską Polar Loop:
 | Aktywność dzienna | ✅ 76 dni | zapytanie o 90 dni |
 | Sen | ✅ 24 noce | limit API 28 nocy |
 | Nightly Recharge / HRV | ✅ 23 noce | |
-| Tętno 24/7 | ⚠️ 2 dni z 28 odpytanych | do zbadania (kody HTTP per dzień) |
+| Tętno 24/7 | ⚠️ 2 dni z 28 odpytanych | od v0.2.0: ponawianie brakujących dni + kody HTTP per dzień na ekranie Dostępność danych |
 | Treningi | pusta odpowiedź | brak treningów w oknie 30 dni lub tylko treningi po rejestracji klienta |
 | Cardio Load | ✅ 28 dni | |
-| SleepWise (czujność) | ✅ 17 rekordów | **dostępne na Loop** – jeszcze nieanalizowane w aplikacji |
+| SleepWise (czujność) | ✅ 17 rekordów | **dostępne na Loop** – od v0.2.0 analizowane (czujność, okno snu, zgodność z oknem) |
 | Temperatura skóry | ❌ pusta odpowiedź | |
 | SpO2 | ❌ pusta odpowiedź | |
 | EKG | ❌ pusta odpowiedź | |

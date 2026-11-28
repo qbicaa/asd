@@ -69,6 +69,7 @@ class PolarAccessLinkSource(
         val started = Instant.now()
         val out = linkedMapOf<DataType, TypeSyncOutcome>()
         val availability = mutableListOf<DataAvailability>()
+        val details = mutableMapOf<DataType, String>()
         val api = apiProvider()
         val today = LocalDate.now()
 
@@ -90,8 +91,8 @@ class PolarAccessLinkSource(
             }
             out[type] = outcome
             availability += when (outcome) {
-                is TypeSyncOutcome.Stored -> DataAvailability(type, AvailabilityStatus.AVAILABLE, outcome.count, Instant.now(), null)
-                TypeSyncOutcome.NoData -> DataAvailability(type, AvailabilityStatus.NO_DATA, 0, Instant.now(), "API zwróciło pustą odpowiedź")
+                is TypeSyncOutcome.Stored -> DataAvailability(type, AvailabilityStatus.AVAILABLE, outcome.count, Instant.now(), details[type])
+                TypeSyncOutcome.NoData -> DataAvailability(type, AvailabilityStatus.NO_DATA, 0, Instant.now(), details[type] ?: "API zwróciło pustą odpowiedź")
                 is TypeSyncOutcome.Failed -> DataAvailability(type, statusFor(outcome.httpCode), 0, Instant.now(), outcome.message)
                 TypeSyncOutcome.Skipped -> DataAvailability(type, AvailabilityStatus.NOT_CHECKED, 0, null, null)
             }
@@ -130,18 +131,35 @@ class PolarAccessLinkSource(
             }
 
             step(DataType.CONTINUOUS_HR) {
-                val last = dao.lastHeartRateDate(id)?.let(LocalDate::parse)
-                val from = if (last == null) today.minusDays(27) else maxOf(last.minusDays(1), today.minusDays(27))
+                // Every day of the last 28 that is missing locally is (re)requested; the last 2 days are always
+                // refreshed because today/yesterday are still filling up. Per-day HTTP outcomes are recorded.
+                val from = today.minusDays(27)
+                val have = dao.heartRateDates(id, from.toString()).toSet()
+                val codes = sortedMapOf<String, Int>()
                 var n = 0
+                var asked = 0
                 var d = from
                 while (!d.isAfter(today)) {
-                    val r = api.continuousHeartRate(d.toString())
-                    if (r.code() != 404) {
-                        PolarParsers.heartRateDay(r.bodyOrThrow(), d)?.let { dao.upsertHeartRate(listOf(it.toEntity())); n++ }
+                    if (d.toString() !in have || d.isAfter(today.minusDays(2))) {
+                        asked++
+                        val r = api.continuousHeartRate(d.toString())
+                        var key = "?"
+                        val day = try {
+                            (if (r.code() == 404) null else PolarParsers.heartRateDay(r.bodyOrThrow(), d)).also {
+                                key = when { it != null -> "200"; r.code() == 200 -> "200-pusty"; else -> r.code().toString() }
+                            }
+                        } catch (e: HttpStatusException) {
+                            key = e.code.toString(); null
+                        }
+                        codes[key] = (codes[key] ?: 0) + 1
+                        if (day != null) { dao.upsertHeartRate(listOf(day.toEntity())); n++ }
                     }
                     d = d.plusDays(1)
                 }
-                n
+                val stored = dao.heartRateDates(id, from.toString()).size
+                details[DataType.CONTINUOUS_HR] = "Odpytano $asked dni, zapisane lokalnie $stored z 28. Odpowiedzi: " +
+                    codes.entries.joinToString(", ") { "${it.key}×${it.value}" }
+                stored
             }
 
             step(DataType.EXERCISES) {
@@ -154,8 +172,20 @@ class PolarAccessLinkSource(
                 dao.upsertCardioLoad(items.map { it.toEntity() }); items.size
             }
 
+            step(DataType.SLEEPWISE) {
+                val al = PolarParsers.list(api.sleepwiseAlertness().bodyOrThrow(), "alertness", "periods").mapNotNull(PolarParsers::alertness)
+                dao.upsertAlertness(al.map { it.toEntity() })
+                // Bedtime is a separate endpoint; its failure must not discard alertness data.
+                val bt = try {
+                    PolarParsers.list(api.sleepwiseBedtime().bodyOrThrow(), "bedtimes", "periods").mapNotNull(PolarParsers::bedtime)
+                } catch (e: HttpStatusException) {
+                    details[DataType.SLEEPWISE] = "Okno snu (circadian-bedtime): ${e.message}"; emptyList()
+                }
+                dao.upsertBedtimes(bt.map { it.toEntity() })
+                if (details[DataType.SLEEPWISE] == null) details[DataType.SLEEPWISE] = "Czujność: ${al.size}, okna snu: ${bt.size}"
+                al.size + bt.size
+            }
             // Feature probes: only record whether this account/device delivers the data.
-            step(DataType.SLEEPWISE) { probe(api.sleepwiseAlertness()) }
             step(DataType.SKIN_TEMPERATURE) { probe(api.skinTemperature()) }
             step(DataType.SPO2) { probe(api.spo2()) }
             step(DataType.ECG) { probe(api.ecg()) }

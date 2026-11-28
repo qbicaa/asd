@@ -22,7 +22,7 @@ private fun expectation(t: DataType): String = when (t) {
     DataType.DAILY_ACTIVITY -> "Polar Loop: kroki, kalorie, czas aktywności – oczekiwane."
     DataType.SLEEP -> "Polar Loop: Sleep Plus Stages – oczekiwane."
     DataType.NIGHTLY_RECHARGE -> "Polar Loop: Nightly Recharge z HRV i oddechem – oczekiwane."
-    DataType.CONTINUOUS_HR -> "Polar Loop: tętno 24/7 – oczekiwane."
+    DataType.CONTINUOUS_HR -> "Polar Loop: tętno 24/7 – dostępne. Szczegóły odpowiedzi API dla każdego dnia powyżej."
     DataType.EXERCISES -> "Treningi wykryte automatycznie lub zapisane w Polar Flow."
     DataType.CARDIO_LOAD -> "Zależy od zarejestrowanych treningów z tętnem."
     DataType.SLEEPWISE -> "Polar Loop: potwierdzone na prawdziwym koncie (11.2026)."

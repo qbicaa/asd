@@ -47,9 +47,14 @@ interface AccessLinkApi {
     @GET("v3/users/cardio-load")
     suspend fun cardioLoad(): Response<JsonElement>
 
-    // --- Probed only for availability (feature support differs between Polar devices) ---
+    /** SleepWise – confirmed available for Polar Loop on a real account (11.2026). */
     @GET("v3/users/sleepwise/alertness")
     suspend fun sleepwiseAlertness(): Response<JsonElement>
+
+    @GET("v3/users/sleepwise/circadian-bedtime")
+    suspend fun sleepwiseBedtime(): Response<JsonElement>
+
+    // --- Probed only for availability (feature support differs between Polar devices) ---
 
     @GET("v3/users/biosensing/skintemperature")
     suspend fun skinTemperature(): Response<JsonElement>
