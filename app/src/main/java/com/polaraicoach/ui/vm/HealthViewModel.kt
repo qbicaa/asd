@@ -90,4 +90,16 @@ class HealthViewModel(val container: AppContainer) : ViewModel() {
     fun putSecret(key: String, value: String?) = container.secureStore.put(key, value?.trim())
 
     fun toast(msg: String) { _messages.tryEmit(msg) }
+
+    fun testAi() = viewModelScope.launch {
+        _messages.tryEmit("Testuję połączenie z AI…")
+        container.testAi().onSuccess { _messages.tryEmit(it) }.onFailure { _messages.tryEmit(it.message ?: "Błąd połączenia z AI") }
+    }
+
+    /** 40 random URL-safe characters for APP_TOKEN. */
+    fun newAppToken(): String {
+        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"
+        val rnd = java.security.SecureRandom()
+        return (1..40).map { alphabet[rnd.nextInt(alphabet.length)] }.joinToString("")
+    }
 }

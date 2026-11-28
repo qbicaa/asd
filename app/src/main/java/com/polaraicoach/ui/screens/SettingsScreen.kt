@@ -32,6 +32,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -65,6 +67,7 @@ fun SettingsScreen(
     var model by remember(settings.aiModel) { mutableStateOf(settings.aiModel) }
     var goal by remember(settings.stepGoal) { mutableStateOf(settings.stepGoal.toString()) }
     var confirmWipe by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
     var confirmDisconnect by remember { mutableStateOf(false) }
 
     ScreenList("Ustawienia", "Połączenie, synchronizacja, AI, prywatność", actions = {
@@ -156,13 +159,27 @@ fun SettingsScreen(
                         OutlinedTextField(proxy, { proxy = it }, label = { Text("URL backendu (https://…)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                     OutlinedTextField(aiKey, { aiKey = it }, singleLine = true, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(),
-                        label = { Text(if (settings.aiMode == AiMode.OPENAI_DIRECT) "Klucz OpenAI API" else "Token aplikacji dla backendu (opcjonalnie)") })
+                        label = { Text(if (settings.aiMode == AiMode.OPENAI_DIRECT) "Klucz OpenAI API" else "Token aplikacji (APP_TOKEN)") })
+                    if (settings.aiMode == AiMode.BACKEND_PROXY) {
+                        TextButton(onClick = {
+                            aiKey = vm.newAppToken()
+                            clipboard.setText(AnnotatedString(aiKey))
+                            vm.toast("Wygenerowano token i skopiowano do schowka – wklej go jako sekret APP_TOKEN w Cloudflare.")
+                        }) { Text("Wygeneruj token i skopiuj") }
+                    }
                     OutlinedTextField(model, { model = it }, label = { Text("Model") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    TextButton(onClick = {
-                        vm.putSecret(SecureStore.KEY_OPENAI_KEY, aiKey)
-                        vm.updateSettings { it.copy(proxyUrl = proxy.trim(), aiModel = model.trim().ifEmpty { "gpt-4o-mini" }) }
-                        vm.toast("Zapisano ustawienia AI")
-                    }) { Text("Zapisz ustawienia AI") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            vm.putSecret(SecureStore.KEY_OPENAI_KEY, aiKey)
+                            vm.updateSettings { it.copy(proxyUrl = proxy.trim().trimEnd('/'), aiModel = model.trim().ifEmpty { "gpt-4o-mini" }) }
+                            vm.toast("Zapisano ustawienia AI")
+                        }) { Text("Zapisz") }
+                        TextButton(onClick = {
+                            vm.putSecret(SecureStore.KEY_OPENAI_KEY, aiKey)
+                            vm.updateSettings { it.copy(proxyUrl = proxy.trim().trimEnd('/'), aiModel = model.trim().ifEmpty { "gpt-4o-mini" }) }
+                            vm.testAi()
+                        }) { Text("Zapisz i testuj połączenie") }
+                    }
                     if (settings.aiMode == AiMode.OPENAI_DIRECT) {
                         Text("Tryb deweloperski: klucz jest przechowywany zaszyfrowany na urządzeniu, ale w produkcji zalecany jest backend pośredniczący (klucz po stronie serwera).",
                             color = Pc.Attention, style = MaterialTheme.typography.bodySmall)

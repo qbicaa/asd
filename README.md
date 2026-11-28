@@ -66,13 +66,9 @@ keyPassword=…
 Pobierz APK → otwórz na telefonie → zezwól na instalację z tego źródła. Następnie: *Dzisiaj → ⚙ Ustawienia* → wpisz
 Client ID / Secret → **Połącz z Polar** → zaloguj się → pierwsza synchronizacja pobierze do 90 dni aktywności i 28 nocy.
 
-## Backend proxy (produkcja)
-```bash
-cd backend && cp .env.example .env   # uzupełnij
-APP_TOKEN=… OPENAI_API_KEY=… node server.mjs
-```
-W aplikacji: *Ustawienia → AI Coach → Własny backend*, URL `https://twoj-serwer`, token = `APP_TOKEN`.
-Endpoint `/polar/token` pozwala też przenieść wymianę kodu OAuth (Client Secret) na serwer.
+## Backend proxy AI (produkcja)
+Cloudflare Worker (`backend/cloudflare/worker.js`) – instrukcja krok po kroku: [backend/README.md](backend/README.md).
+Alternatywnie `backend/server.mjs` na dowolnym serwerze Node.js.
 
 ## Dokumentacja
 * [docs/POLAR_ACCESSLINK.md](docs/POLAR_ACCESSLINK.md) – Etap 1: możliwości API dla Polar Loop, endpointy, pola, błędy

@@ -118,8 +118,12 @@ class AppContainer(private val context: Context) {
     // ---------- AI ----------
     /** Null when AI is disabled, consent is missing or configuration is incomplete. */
     fun llmClient(): LlmClient? {
+        if (!settings.state.value.aiConsent) return null
+        return buildLlmClient()
+    }
+
+    private fun buildLlmClient(): LlmClient? {
         val s = settings.state.value
-        if (!s.aiConsent) return null
         return when (s.aiMode) {
             AiMode.LOCAL_ONLY -> null
             AiMode.OPENAI_DIRECT -> secureStore.get(SecureStore.KEY_OPENAI_KEY)?.let {
@@ -129,6 +133,19 @@ class AppContainer(private val context: Context) {
                 OpenAiCompatibleClient(http, url.trimEnd('/') + "/v1/chat/completions", secureStore.get(SecureStore.KEY_OPENAI_KEY), s.aiModel, "Backend proxy")
             }
         }
+    }
+
+    /** Connectivity test: sends only a fixed "ping" text – no health data – so it does not require consent. */
+    suspend fun testAi(): Result<String> {
+        val client = buildLlmClient() ?: return Result.failure(IllegalStateException(
+            when (settings.state.value.aiMode) {
+                AiMode.LOCAL_ONLY -> "Wybierz tryb AI."
+                AiMode.OPENAI_DIRECT -> "Brak klucza OpenAI."
+                AiMode.BACKEND_PROXY -> "Podaj adres backendu zaczynający się od https://"
+            },
+        ))
+        return client.complete("Odpowiadasz jednym słowem.", emptyList(), "Napisz: działa")
+            .map { "Połączenie działa (${client.name}). Odpowiedź modelu: ${it.take(60)}" }
     }
 
     fun rescheduleSync() {

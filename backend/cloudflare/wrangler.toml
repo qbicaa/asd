@@ -1,0 +1,7 @@
+# Opcjonalnie: wdrożenie z komputera przez `npx wrangler deploy` (sekrety: `npx wrangler secret put APP_TOKEN` itd.)
+name = "polar-ai-coach-proxy"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_MODELS = "gpt-4o-mini"
