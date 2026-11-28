@@ -25,10 +25,10 @@ private fun expectation(t: DataType): String = when (t) {
     DataType.CONTINUOUS_HR -> "Polar Loop: tętno 24/7 – oczekiwane."
     DataType.EXERCISES -> "Treningi wykryte automatycznie lub zapisane w Polar Flow."
     DataType.CARDIO_LOAD -> "Zależy od zarejestrowanych treningów z tętnem."
-    DataType.SLEEPWISE -> "Funkcja dostępna tylko na wybranych urządzeniach – weryfikowane."
-    DataType.SKIN_TEMPERATURE -> "Nie potwierdzono w specyfikacji Polar Loop – weryfikowane."
-    DataType.SPO2 -> "Typowo niedostępne w Polar Loop (urządzenia z Elixir) – weryfikowane."
-    DataType.ECG -> "Typowo niedostępne w Polar Loop – weryfikowane."
+    DataType.SLEEPWISE -> "Polar Loop: potwierdzone na prawdziwym koncie (11.2026)."
+    DataType.SKIN_TEMPERATURE -> "Polar Loop: API nie zwróciło danych (pomiar 11.2026)."
+    DataType.SPO2 -> "Polar Loop: API nie zwróciło danych (pomiar 11.2026)."
+    DataType.ECG -> "Polar Loop: API nie zwróciło danych (pomiar 11.2026)."
 }
 
 @Composable

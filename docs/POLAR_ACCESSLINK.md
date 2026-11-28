@@ -12,6 +12,25 @@
 **Wniosek:** aplikacja nie zakłada dostępności żadnego typu danych. Każdy endpoint jest sprawdzany na żywo podczas synchronizacji,
 a wynik jest widoczny na ekranie *Ustawienia → Dostępność danych*. Brakujące dane są pokazywane jako „brak danych”.
 
+## Wynik pomiaru na prawdziwym koncie (Polar Loop, 28.11.2026)
+
+Pierwsza synchronizacja z rzeczywistym kontem Polar Flow i opaską Polar Loop:
+
+| Typ danych | Wynik | Uwagi |
+|---|---|---|
+| Aktywność dzienna | ✅ 76 dni | zapytanie o 90 dni |
+| Sen | ✅ 24 noce | limit API 28 nocy |
+| Nightly Recharge / HRV | ✅ 23 noce | |
+| Tętno 24/7 | ⚠️ 2 dni z 28 odpytanych | do zbadania (kody HTTP per dzień) |
+| Treningi | pusta odpowiedź | brak treningów w oknie 30 dni lub tylko treningi po rejestracji klienta |
+| Cardio Load | ✅ 28 dni | |
+| SleepWise (czujność) | ✅ 17 rekordów | **dostępne na Loop** – jeszcze nieanalizowane w aplikacji |
+| Temperatura skóry | ❌ pusta odpowiedź | |
+| SpO2 | ❌ pusta odpowiedź | |
+| EKG | ❌ pusta odpowiedź | |
+
+Redirect URI `polaraicoach://oauth2callback` został zaakceptowany przez panel Polar, a autoryzacja przez Custom Tab wróciła do aplikacji.
+
 ## OAuth2 (Authorization Code)
 
 | Krok | Wartość |
