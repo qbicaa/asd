@@ -8,6 +8,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.keystore
+!app/debug.keystore
 *.jks
 keystore.properties
 backend/node_modules/

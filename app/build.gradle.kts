@@ -24,8 +24,8 @@ android {
         applicationId = "com.polaraicoach"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Custom-scheme OAuth redirect. Must be registered 1:1 in admin.polaraccesslink.com.
         manifestPlaceholders["oauthScheme"] = "polaraicoach"
@@ -33,6 +33,14 @@ android {
     }
 
     signingConfigs {
+        // Stable debug key committed to the repo: every CI build gets the SAME signature, so new APKs install
+        // as updates over old ones (Android rejects updates signed with a different key). Not a secret.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (keystoreProps.isNotEmpty()) {
             create("release") {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
